@@ -19,14 +19,26 @@ jobs:
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
       - run: cmake --build build --config Release --parallel 3
       - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Check static MSVC runtime (no VCRUNTIME/MSVCP dependency)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $dumpbin = (Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1).FullName
+          $bins = @(Get-ChildItem build -Recurse -File -Include *.vst3,*.exe | Where-Object { $_.FullName -match '_artefacts' -and ($_.Extension -eq '.exe' -or $_.FullName -match 'x86_64-win') })
+          if ($bins.Count -eq 0) { throw "No built plugin binary found" }
+          foreach ($b in $bins) {
+            $deps = & $dumpbin /dependents $b.FullName
+            Write-Output "== $($b.FullName)"; $deps | Select-String '\.dll' | Write-Output
+            if ($deps -match 'VCRUNTIME|MSVCP|api-ms-win-crt') { throw "$($b.Name) depends on the MSVC runtime DLLs" }
+          }
       - name: Package macOS bundles with executable permissions
         if: runner.os == 'macOS'
         run: |
           mkdir -p package
           for p in TubeEQ; do
             (cd build/Swell${p}_artefacts/Release && ditto -c -k --keepParent VST3 ../../../package/Swell-${p}-macOS-VST3.zip \
-              && ditto -c -k --keepParent AU ../../../package/Swell-${p}-macOS-AU.zip \
-              && ditto -c -k --keepParent Standalone ../../../package/Swell-${p}-macOS-Standalone.zip)
+              && ditto -c -k --keepParent AU ../../../package/Swell-${p}-macOS-AU.zip)
           done
       - name: Package Windows binaries
         if: runner.os == 'Windows'
@@ -34,7 +46,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Path package -Force
           foreach ($p in 'TubeEQ') {
-            Compress-Archive -Path "build/Swell${p}_artefacts/Release/VST3/*.vst3", "build/Swell${p}_artefacts/Release/Standalone/*.exe" -DestinationPath "package/Swell-${p}-Windows.zip"
+            Compress-Archive -Path "build/Swell${p}_artefacts/Release/VST3/*.vst3" -DestinationPath "package/Swell-${p}-Windows.zip"
           }
       - uses: actions/upload-artifact@v4
         with:

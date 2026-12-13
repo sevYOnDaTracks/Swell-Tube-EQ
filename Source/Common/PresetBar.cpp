@@ -1,8 +1,21 @@
 #include "PresetBar.h"
+#include "SwellLang.h"
 
 namespace swell::analog
 {
 using namespace juce;
+
+// Catégories des presets d'usine : traduites à l'affichage seulement (le nom interne ne change pas).
+static String categoryLabel (const String& c)
+{
+    if (c == "Init")        return tr ("Init", "Init", "Init");
+    if (c == "Vocals")      return tr ("Vocals", "Voix", "Voces");
+    if (c == "Drums")       return tr ("Drums", "Batterie", "Batería");
+    if (c == "Bass")        return tr ("Bass", "Basse", "Bajo");
+    if (c == "Instruments") return tr ("Instruments", "Instruments", "Instrumentos");
+    if (c == "Bus")         return tr ("Bus", "Bus", "Bus");
+    return c;
+}
 
 PresetBar::PresetBar (AnalogProcessorBase& p, bool onDarkPanel) : proc (p), dark (onDarkPanel)
 {
@@ -64,21 +77,21 @@ void PresetBar::showMenu()
         if (category != factory[i].category)
         {
             category = factory[i].category;
-            menu.addSectionHeader (category);
+            menu.addSectionHeader (categoryLabel (category));
         }
         menu.addItem (PopupMenu::Item (factory[i].name).setID (1 + (int) i)
                                                        .setTicked ((int) i == proc.getCurrentFactoryIndex()));
     }
     const auto user = proc.userPresets();
-    menu.addSectionHeader ("Mes presets");
+    menu.addSectionHeader (tr ("My presets", "Mes presets", "Mis presets"));
     if (user.isEmpty())
-        menu.addItem (PopupMenu::Item ("(aucun pour l'instant)").setEnabled (false));
+        menu.addItem (PopupMenu::Item (tr ("(none yet)", "(aucun pour l'instant)", "(ninguno por ahora)")).setEnabled (false));
     for (int i = 0; i < user.size(); ++i)
         menu.addItem (PopupMenu::Item (user[i].getFileNameWithoutExtension()).setID (1000 + i)
                                    .setTicked (proc.getCurrentFactoryIndex() < 0 && user[i].getFileNameWithoutExtension() == proc.getPresetName()));
     menu.addSeparator();
-    menu.addItem (PopupMenu::Item (String::fromUTF8 ("Enregistrer le preset\xe2\x80\xa6")).setID (900));
-    menu.addItem (PopupMenu::Item ("Ouvrir le dossier des presets").setID (901));
+    menu.addItem (PopupMenu::Item (tr ("Save preset…", "Enregistrer le preset…", "Guardar preset…")).setID (900));
+    menu.addItem (PopupMenu::Item (tr ("Open presets folder", "Ouvrir le dossier des presets", "Abrir la carpeta de presets")).setID (901));
 
     SafePointer<PresetBar> safe (this);
     menu.showMenuAsync (PopupMenu::Options().withTargetComponent (this).withMinimumWidth (getWidth()),
@@ -103,7 +116,7 @@ void PresetBar::saveAs()
 {
     auto folder = proc.userPresetFolder();
     folder.createDirectory();
-    chooser = std::make_unique<FileChooser> ("Enregistrer le preset", folder.getChildFile (proc.getPresetName() + AnalogProcessorBase::presetExtension),
+    chooser = std::make_unique<FileChooser> (tr ("Save preset", "Enregistrer le preset", "Guardar preset"), folder.getChildFile (proc.getPresetName() + AnalogProcessorBase::presetExtension),
                                              String ("*") + AnalogProcessorBase::presetExtension);
     SafePointer<PresetBar> safe (this);
     chooser->launchAsync (FileBrowserComponent::saveMode | FileBrowserComponent::canSelectFiles | FileBrowserComponent::warnAboutOverwriting,
