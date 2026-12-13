@@ -23,7 +23,7 @@ add_library(monocypher STATIC "${monocypher_SOURCE_DIR}/src/monocypher.c" "${mon
 target_include_directories(monocypher PUBLIC "${monocypher_SOURCE_DIR}/src" "${monocypher_SOURCE_DIR}/src/optional")
 set_target_properties(monocypher PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-set(PLUGIN_FORMATS VST3 Standalone)
+set(PLUGIN_FORMATS VST3)
 if(APPLE)
   list(APPEND PLUGIN_FORMATS AU)
 endif()
