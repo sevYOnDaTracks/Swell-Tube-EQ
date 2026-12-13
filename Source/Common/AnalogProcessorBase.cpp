@@ -1,4 +1,5 @@
 #include "AnalogProcessorBase.h"
+#include "SwellLang.h"
 
 namespace swell
 {
@@ -6,10 +7,10 @@ using namespace juce;
 
 void AnalogProcessorBase::addCommonParameters (Layout& layout, float defaultMix)
 {
-    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "mix", 1 }, "Mix", NormalisableRange<float> (0.0f, 100.0f, 0.1f), defaultMix,
+    layout.add (std::make_unique<AudioParameterFloat> (ParameterID { "mix", 1 }, tr ("Mix", "Mix", "Mezcla"), NormalisableRange<float> (0.0f, 100.0f, 0.1f), defaultMix,
                                                        AudioParameterFloatAttributes().withLabel ("%")));
-    layout.add (std::make_unique<AudioParameterBool> (ParameterID { "power", 1 }, "Power", true));
-    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "oversampling", 1 }, "Oversampling", StringArray { "Off", "2x", "4x" }, 1));
+    layout.add (std::make_unique<AudioParameterBool> (ParameterID { "power", 1 }, tr ("Power", "Marche", "Encendido"), true));
+    layout.add (std::make_unique<AudioParameterChoice> (ParameterID { "oversampling", 1 }, tr ("Oversampling", "Suréchantillonnage", "Sobremuestreo"), StringArray { "Off", "2x", "4x" }, 1));
 }
 
 AnalogProcessorBase::AnalogProcessorBase (Layout layout)

@@ -1,4 +1,4 @@
-# Swell Tube EQ 0.1.0
+# Swell Tube EQ 0.2.0
 
 Égaliseur passif à lampes « à l'ancienne », façade gris-bleu martelé, gros boutons en bakélite et sélecteurs crantés.
 

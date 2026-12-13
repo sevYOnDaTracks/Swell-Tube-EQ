@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(SwellTubeEQ VERSION 0.1.0 LANGUAGES C CXX)
+project(SwellTubeEQ VERSION 0.2.0 LANGUAGES C CXX)
 
 # Swell Tube EQ : égaliseur passif à lampes. Interface entièrement rendue par le code (textures procédurales,
 # ombres, verre, aiguille VU physique), aucune image bitmap ni SVG.
@@ -52,6 +52,9 @@ endfunction()
 
 swell_plugin(SwellTubeEQ Stq1 "Swell Tube EQ" tubeeq tubeeq-icon.png)
 target_sources(SwellTubeEQ PRIVATE ${COMMON_SOURCES} Source/Eq/EqProcessor.cpp Source/Eq/EqEditor.cpp)
+if(MSVC)
+  target_compile_options(SwellTubeEQ PRIVATE /utf-8)
+endif()
 
 # Outils : tests audio et capture de l'interface (rendu hors ligne en PNG).
 enable_testing()
@@ -63,5 +66,8 @@ foreach(tool SnapshotTubeEQ TestTubeEQ)
   target_include_directories(${tool} PRIVATE "${juce_SOURCE_DIR}/modules" Source)
   target_compile_definitions(${tool} PRIVATE JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1)
   target_link_libraries(${tool} PRIVATE SwellTubeEQ)
+  if(MSVC)
+    target_compile_options(${tool} PRIVATE /utf-8)
+  endif()
 endforeach()
 add_test(NAME AudioTubeEQ COMMAND TestTubeEQ)

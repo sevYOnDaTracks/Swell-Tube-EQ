@@ -1,5 +1,6 @@
 #include "EqProcessor.h"
 #include "EqEditor.h"
+#include "SwellLang.h"
 
 using namespace juce;
 using swell::EqEngine;
@@ -7,7 +8,7 @@ using swell::EqEngine;
 EqProcessor::Layout EqProcessor::createLayout()
 {
     Layout l;
-    auto knob = [&l] (const char* id, const char* name, float def, std::function<float (float)> toDb)
+    auto knob = [&l] (const char* id, const String& name, float def, std::function<float (float)> toDb)
     {
         l.add (std::make_unique<AudioParameterFloat> (ParameterID { id, 1 }, name, NormalisableRange<float> (0.0f, 10.0f, 0.01f), def,
                                                       AudioParameterFloatAttributes().withStringFromValueFunction ([toDb] (float v, int)
@@ -17,27 +18,27 @@ EqProcessor::Layout EqProcessor::createLayout()
                                                           return s;
                                                       })));
     };
-    auto choice = [&l] (const char* id, const char* name, StringArray values, int def)
+    auto choice = [&l] (const char* id, const String& name, StringArray values, int def)
     {
         l.add (std::make_unique<AudioParameterChoice> (ParameterID { id, 1 }, name, values, def));
     };
 
-    choice ("lowFreq", "Low Frequency", { "20 Hz", "30 Hz", "60 Hz", "100 Hz" }, 2);
-    knob ("lowBoost", "Low Boost", 0.0f, EqEngine::lowBoostDb);
-    knob ("lowAtten", "Low Atten", 0.0f, EqEngine::lowAttenDb);
-    choice ("highFreq", "High Frequency", { "3 kHz", "4 kHz", "5 kHz", "8 kHz", "10 kHz", "12 kHz", "16 kHz" }, 4);
-    knob ("highBoost", "High Boost", 0.0f, EqEngine::highBoostDb);
-    knob ("bandwidth", "Bandwidth", 5.0f, nullptr);
-    choice ("attenSel", "High Atten Frequency", { "5 kHz", "10 kHz", "20 kHz" }, 1);
-    knob ("highAtten", "High Atten", 0.0f, EqEngine::highAttenDb);
-    choice ("lowMidFreq", "Low Peak Frequency", { "200 Hz", "300 Hz", "500 Hz", "700 Hz", "1 kHz" }, 2);
-    knob ("lowMid", "Low Peak", 0.0f, EqEngine::midDb);
-    choice ("dipFreq", "Dip Frequency", { "200 Hz", "300 Hz", "500 Hz", "700 Hz", "1 kHz", "1.5 kHz", "2 kHz", "3 kHz", "4 kHz", "5 kHz", "7 kHz" }, 4);
-    knob ("dip", "Dip", 0.0f, [] (float v) { return -EqEngine::midDb (v); });
-    choice ("highMidFreq", "High Peak Frequency", { "1.5 kHz", "2 kHz", "3 kHz", "4 kHz", "5 kHz" }, 2);
-    knob ("highMid", "High Peak", 0.0f, EqEngine::midDb);
-    knob ("drive", "Tube Drive", 2.0f, nullptr);
-    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "output", 1 }, "Output", NormalisableRange<float> (-12.0f, 12.0f, 0.1f), 0.0f,
+    choice ("lowFreq", swell::tr ("Low Frequency", "Fréquence basse", "Frecuencia grave"), { "20 Hz", "30 Hz", "60 Hz", "100 Hz" }, 2);
+    knob ("lowBoost", swell::tr ("Low Boost", "Boost basses", "Realce graves"), 0.0f, EqEngine::lowBoostDb);
+    knob ("lowAtten", swell::tr ("Low Atten", "Atténuation basses", "Atenuación graves"), 0.0f, EqEngine::lowAttenDb);
+    choice ("highFreq", swell::tr ("High Frequency", "Fréquence aiguë", "Frecuencia aguda"), { "3 kHz", "4 kHz", "5 kHz", "8 kHz", "10 kHz", "12 kHz", "16 kHz" }, 4);
+    knob ("highBoost", swell::tr ("High Boost", "Boost aigus", "Realce agudos"), 0.0f, EqEngine::highBoostDb);
+    knob ("bandwidth", swell::tr ("Bandwidth", "Largeur de bande", "Ancho de banda"), 5.0f, nullptr);
+    choice ("attenSel", swell::tr ("High Atten Frequency", "Fréquence d'atténuation aiguë", "Frecuencia de atenuación aguda"), { "5 kHz", "10 kHz", "20 kHz" }, 1);
+    knob ("highAtten", swell::tr ("High Atten", "Atténuation aigus", "Atenuación agudos"), 0.0f, EqEngine::highAttenDb);
+    choice ("lowMidFreq", swell::tr ("Low Peak Frequency", "Fréquence du pic bas", "Frecuencia del pico grave"), { "200 Hz", "300 Hz", "500 Hz", "700 Hz", "1 kHz" }, 2);
+    knob ("lowMid", swell::tr ("Low Peak", "Pic bas", "Pico grave"), 0.0f, EqEngine::midDb);
+    choice ("dipFreq", swell::tr ("Dip Frequency", "Fréquence du creux", "Frecuencia del corte"), { "200 Hz", "300 Hz", "500 Hz", "700 Hz", "1 kHz", "1.5 kHz", "2 kHz", "3 kHz", "4 kHz", "5 kHz", "7 kHz" }, 4);
+    knob ("dip", swell::tr ("Dip", "Creux", "Corte"), 0.0f, [] (float v) { return -EqEngine::midDb (v); });
+    choice ("highMidFreq", swell::tr ("High Peak Frequency", "Fréquence du pic haut", "Frecuencia del pico agudo"), { "1.5 kHz", "2 kHz", "3 kHz", "4 kHz", "5 kHz" }, 2);
+    knob ("highMid", swell::tr ("High Peak", "Pic haut", "Pico agudo"), 0.0f, EqEngine::midDb);
+    knob ("drive", swell::tr ("Tube Drive", "Saturation lampe", "Saturación de válvula"), 2.0f, nullptr);
+    l.add (std::make_unique<AudioParameterFloat> (ParameterID { "output", 1 }, swell::tr ("Output", "Sortie", "Salida"), NormalisableRange<float> (-12.0f, 12.0f, 0.1f), 0.0f,
                                                   AudioParameterFloatAttributes().withStringFromValueFunction ([] (float v, int)
                                                   { return (v > 0 ? "+" : "") + String (v, 1) + " dB"; })));
     addCommonParameters (l);
